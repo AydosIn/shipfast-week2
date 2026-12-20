@@ -1,3 +1,5 @@
+**GitHub repository:** https://github.com/AydosIn/shipfast-week2
+
 # Week 2 — Python for Data Engineering · ShipFast Logistics
 
 **Deadline: Sunday 20 December 2026, 23:59 (Tashkent time).** Submit on Datacademy.uz.
@@ -109,3 +111,19 @@ are in TASKS.md).
 - Libraries: the standard library, plus pandas, requests and psycopg (already in `requirements.txt`).
 - AI tools are allowed for learning and help. You must be able to explain every line in the defense.
 - Questions: ask in the discussion group. Answers are shared with everyone.
+
+## Solution notes
+
+- `pytest -q` runs 130+ tests written from DATASET.md/TASKS.md (T9 runs only when
+  `SHIPFAST_TEST_DSN` points to a PostgreSQL database).
+- On the public data the pipeline reproduces the reference `summary.json` exactly
+  (35680 rows read, 28068 clean, 1970 rejected, 2500 customers).
+- Parsing never guesses: every format in DATASET.md §5 is matched by an explicit regular expression,
+  anything else raises `ValueError`. Money is handled as `Decimal` end to end.
+- Columns that may hold `None` (`customer_phone`, `promised_date`, `delivered_at`, `transit_hours`,
+  `on_time`, `on_time_rate`, `avg_transit_hours`) use the `object` dtype so `None` stays `None` in both
+  pandas 2.x and 3.x.
+- `ApiClient` calls `requests.get` and waits only through `self.sleep`; rates are cached per day, also for
+  the days visited by the 404 fallback.
+- `load_shipments` uses `INSERT … ON CONFLICT (shipment_id) DO UPDATE … WHERE stored.updated_at <
+  EXCLUDED.updated_at`, so a re-run changes nothing and older data never wins.
