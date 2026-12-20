@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-12-01T09:00:00+05:00",
+  "carriers": [
+    {
+      "code": "SWF",
+      "name": "Swift Cargo",
+      "active": true,
+      "contact": {
+        "phone": "+998712000101",
+        "email": "ops@swift.example"
+      },
+      "service_levels": [
+        {
+          "name": "express",
+          "promised_days": 1
+        },
+        {
+          "name": "standard",
+          "promised_days": 3
+        }
+      ]
+    },
+    {
+      "code": "ORZ",
+      "name": "Orzu Express",
+      "active": true,
+      "contact": {
+        "phone": "+998712000202",
+        "email": "help@orzu.example"
+      },
+      "service_levels": [
+        {
+          "name": "standard",
+          "promised_days": 2
+        }
+      ]
+    },
+    {
+      "code": "KRV",
+      "name": "Karvon Logistics",
+      "active": true,
+      "contact": {
+        "phone": "+998712000303",
+        "email": null
+      },
+      "service_levels": [
+        {
+          "name": "economy",
+          "promised_days": 5
+        },
+        {
+          "name": "standard",
+          "promised_days": 3
+        }
+      ]
+    },
+    {
+      "code": "TEZ",
+      "name": "Tezkor Post",
+      "active": true,
+      "contact": {
+        "phone": null,
+        "email": "info@tezkor.example"
+      },
+      "service_levels": [
+        {
+          "name": "express",
+          "promised_days": 1
+        }
+      ]
+    },
+    {
+      "code": "BRQ",
+      "name": "Barq Delivery",
+      "active": false,
+      "contact": {
+        "phone": "+998712000505",
+        "email": "barq@barq.example"
+      },
+      "service_levels": [
+        {
+          "name": "standard",
+          "promised_days": 2
+        }
+      ]
+    },
+    {
+      "code": "YLD",
+      "name": "Yo'ldosh Freight",
+      "active": true,
+      "contact": {
+        "phone": "+998712000606",
+        "email": null
+      },
+      "service_levels": [
+        {
+          "name": "freight",
+          "promised_days": 7
+        }
+      ]
+    }
+  ]
+}
