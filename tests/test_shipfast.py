@@ -607,3 +607,23 @@ def test_pipeline_on_public_data(tmp_path):
     assert {line.rsplit(",", 1)[1] for line in metrics_csv[1:]} <= {"true", "false", ""}
     report_csv = (out / "carrier_report.csv").read_text().splitlines()
     assert report_csv[0] == ",".join(REPORT_COLUMNS) and len(report_csv) == 7
+
+
+# ------------------------------------------------------------ hardening
+
+@pytest.mark.parametrize("func, text", [
+    (parse_datetime, "\u0662\u0660\u0662\u0666-11-03 14:22"),  # Arabic-Indic digits
+    (parse_datetime, "\uff11\uff17\uff19\uff15\uff18\uff17\uff19\uff11\uff18\uff11"),  # full-width epoch
+    (parse_date, "\u0662\u0660\u0662\u0666-11-03"),
+    (parse_weight, "\u0661.5"),
+    (parse_amount, "\u0661\u0662.50"),
+])
+def test_only_ascii_digits_are_numbers(func, text):
+    with pytest.raises(ValueError):
+        func(text)
+
+
+def test_weight_numeric_input_is_kilograms():
+    assert parse_weight(1.5) == 1.5
+    assert parse_weight(2) == 2.0
+    assert parse_weight(Decimal("1.2345")) == 1.235

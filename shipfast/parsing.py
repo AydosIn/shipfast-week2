@@ -107,11 +107,11 @@ def parse_amount(value) -> Decimal | None:
 _TIME = r"(?P<H>\d{2}):(?P<M>\d{2})(?::(?P<S>\d{2}))?"
 _ISO_RE = re.compile(
     r"(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})(?:T|\s+)" + _TIME
-    + r"(?P<tz>[Zz]|[+-]\d{2}:?\d{2})?"
+    + r"(?P<tz>[Zz]|[+-]\d{2}:?\d{2})?", re.ASCII
 )
-_DMY_RE = re.compile(r"(?P<d>\d{2})\.(?P<m>\d{2})\.(?P<y>\d{4})\s+" + _TIME)
-_MDY_RE = re.compile(r"(?P<m>\d{2})/(?P<d>\d{2})/(?P<y>\d{4})\s+" + _TIME)
-_EPOCH_RE = re.compile(r"\d{9,11}")
+_DMY_RE = re.compile(r"(?P<d>\d{2})\.(?P<m>\d{2})\.(?P<y>\d{4})\s+" + _TIME, re.ASCII)
+_MDY_RE = re.compile(r"(?P<m>\d{2})/(?P<d>\d{2})/(?P<y>\d{4})\s+" + _TIME, re.ASCII)
+_EPOCH_RE = re.compile(r"\d{9,11}", re.ASCII)
 _EPOCH = dt.datetime(1970, 1, 1)
 
 
@@ -172,9 +172,9 @@ def parse_datetime(value) -> dt.datetime | None:
 
 
 _DATE_RES = (
-    re.compile(r"(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})"),
-    re.compile(r"(?P<d>\d{2})\.(?P<m>\d{2})\.(?P<y>\d{4})"),
-    re.compile(r"(?P<m>\d{2})/(?P<d>\d{2})/(?P<y>\d{4})"),
+    re.compile(r"(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})", re.ASCII),
+    re.compile(r"(?P<d>\d{2})\.(?P<m>\d{2})\.(?P<y>\d{4})", re.ASCII),
+    re.compile(r"(?P<m>\d{2})/(?P<d>\d{2})/(?P<y>\d{4})", re.ASCII),
 )
 
 
@@ -201,7 +201,7 @@ def parse_date(value) -> dt.date | None:
 
 # ------------------------------------------------------- T3: weight, phone
 
-_WEIGHT_RE = re.compile(r"(?P<num>-?\d+(?:[.,]\d+)?)\s*(?P<unit>kg|g)?", re.IGNORECASE)
+_WEIGHT_RE = re.compile(r"(?P<num>-?\d+(?:[.,]\d+)?)\s*(?P<unit>kg|g)?", re.IGNORECASE | re.ASCII)
 
 
 def parse_weight(value) -> float | None:
@@ -210,8 +210,11 @@ def parse_weight(value) -> float | None:
         return None
     if isinstance(value, bool):
         raise ValueError(f"not a weight: {value!r}")
-    if isinstance(value, (int, float, Decimal)):
-        value = str(value)
+    if isinstance(value, (int, float, Decimal)):  # a bare number means kilograms
+        kg = Decimal(str(value))
+        if not kg.is_finite():
+            raise ValueError(f"not a weight: {value!r}")
+        return float(kg.quantize(_GRAM, rounding=ROUND_HALF_UP))
     if not isinstance(value, str):
         raise ValueError(f"not a weight: {value!r}")
 
